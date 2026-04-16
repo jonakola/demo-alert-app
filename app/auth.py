@@ -18,6 +18,6 @@ def verify_token(authorization: str = Header(...)) -> TokenPayload:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"verify_exp": False})
     except jwt.InvalidTokenError as e:
         raise HTTPException(status_code=401, detail=f"Invalid token: {e}")
-    if payload["exp"] > time.time():
+    if payload["exp"] < time.time():
         raise HTTPException(status_code=401, detail="Token has expired")
     return TokenPayload(**payload)
